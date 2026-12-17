@@ -1,5 +1,7 @@
 # Raumplanung Fakultät IuI
 
+> **Umgezogen:** Personal- und Raumplanung gibt es jetzt zusammen im [Fakultätsmanagement IuI](https://kamo23de.github.io/facultymanagement/), Quelltext unter [kamo23de/facultymanagement](https://github.com/kamo23de/facultymanagement). Die Excel-Ausgabe einer Planung lässt sich dort weiter einlesen. Dieses Repository wird nicht mehr weiterentwickelt.
+
 Interaktives Werkzeug für die Raumplanung der Fakultät, Gegenstück zur [Personalplanung](https://github.com/kamo23de/iui_planung).
 Es läuft **vollständig lokal im Browser**. Eingelesene Daten werden nicht gespeichert oder übertragen.
 

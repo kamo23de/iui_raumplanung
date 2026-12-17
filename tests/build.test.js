@@ -19,3 +19,7 @@ test('Content-Security-Policy verbietet Netzwerkverbindungen außer zum Feedback
   assert.doesNotMatch(html, /<(script|link|img)\b[^>]*\b(src|href)="(https?:)?\/\//i);
 });
 test('Importe und Exporte der Module sind vollständig', () => assert.deepEqual([...analyze().problems], []));
+
+test('Hinweis auf die Nachfolgeanwendung steht in der Seite', () => {
+  assert.match(html, /class="umzug"[^\n]*https:\/\/kamo23de\.github\.io\/facultymanagement\//);
+});
