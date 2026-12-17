@@ -180,3 +180,8 @@ dialog ul{margin:0;padding-left:18px}
   [data-sort]::after{content:none}
   tr{break-inside:avoid}
 }
+
+/* Hinweis auf die Nachfolgeanwendung */
+.umzug{margin:0;padding:10px 20px;background:#174f96;color:#fff;font-size:14px;line-height:1.5}
+.umzug a{color:#fff;font-weight:700}
+@media print{.umzug{display:none}}
