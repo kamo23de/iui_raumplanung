@@ -16,24 +16,26 @@ export function renderOrg() {
   $('#nuLeer').classList.toggle('hidden', !person || !!S.personal);
   $('#orRaum').classList.toggle('hidden', person);
   if (person) { if (S.personal) renderNutzung(); return; }
-  const da = orgEbenen(S.raeume).length > 0;
+  const vorhanden = new Set(orgEbenen(S.raeume).map(e => e.id)), da = vorhanden.size > 0, zeigen = e => vorhanden.has(e.id);
   $('#orInhalt').classList.toggle('hidden', !da);
   $('#orLeer').classList.toggle('hidden', da);
   if (!da) return;
+  if (!vorhanden.has(O.ebene)) O.ebene = ORG.find(zeigen).id;   // Ebenen ohne Angaben in den Daten werden nicht gezeigt
   const tiefe = ORG.findIndex(e => e.id === O.ebene);
-  $('#orSeg').innerHTML = ORG.map(e => `<button data-orgebene="${e.id}" class="${e.id === O.ebene ? 'on' : ''}">${e.mehrzahl}</button>`).join('');
+  $('#orSeg').innerHTML = ORG.filter(zeigen).map(e => `<button data-orgebene="${e.id}" class="${e.id === O.ebene ? 'on' : ''}">${e.mehrzahl}</button>`).join('');
   // Auswahl je Ebene; angeboten wird, was zu den Ebenen darüber passt
   const oben = {};
   $('#orFilter').innerHTML = ORG.map(e => {
     const l = S.raeume.filter(r => passtOrg(r, oben)), werte = [...new Set(l.map(r => r.org[e.id]))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'de'));
     oben[e.id] = O.wahl[e.id];
+    if (!zeigen(e)) return '';
     const opt = (v, t) => `<option value="${esc(v)}"${v === (O.wahl[e.id] || '') ? ' selected' : ''}>${esc(t)}</option>`;
     return `<label class="ctl">${e.name} <select data-orgwahl="${e.id}">${opt('', 'Alle')}${werte.map(v => opt(v, v)).join('')}${l.some(r => !r.org[e.id]) ? opt(OHNE, `ohne ${e.name}`) : ''}</select></label>`;
   }).join('');
 
   const liste = S.raeume.filter(r => passtOrg(r, O.wahl)), gs = nachOrg(liste, tiefe), k = kennzahlen(liste);
   const mit = liste.filter(r => ORG.some(e => r.org[e.id])), km = kennzahlen(mit);
-  $('#orKpis').innerHTML = [...ORG.map((e, i) => [e.mehrzahl, nf0.format(nachOrg(liste, i).filter(g => g.pfad[i]).length), '']),
+  $('#orKpis').innerHTML = [...ORG.map((e, i) => zeigen(e) && [e.mehrzahl, nf0.format(nachOrg(liste, i).filter(g => g.pfad[i]).length), '']).filter(Boolean),
     ['Räume mit Zuordnung', nf0.format(km.raeume), `von ${nf0.format(k.raeume)} Räumen der Auswahl`],
     ['Fläche mit Zuordnung', km.ohneFlaeche === km.raeume ? '–' : qm(km.flaeche), k.flaeche ? `${pct(km.flaeche, k.flaeche)} % der Auswahl` : ''],
     ['Büroarbeitsplätze mit Zuordnung', km.apRaeume ? nf0.format(km.soll) : '–', km.apRaeume ? `davon ${nf0.format(km.frei)} frei` : 'keine Angaben']]
@@ -47,7 +49,7 @@ export function renderOrg() {
 
   const gebs = g => [...new Set(g.liste.map(r => r.geb))].join(', ');
   $('#orTable').innerHTML = tabelleHtml('org-' + O.ebene, [
-    ...ORG.slice(0, tiefe + 1).map((e, i) => ({id: e.id, t: e.name, w: g => g.pfad[i], z: g => einheit(g, i)})),
+    ...ORG.slice(0, tiefe + 1).map((e, i) => zeigen(e) && {id: e.id, t: e.name, w: g => g.pfad[i], z: g => einheit(g, i)}).filter(Boolean),
     {id: 'geb', t: 'Gebäude', w: gebs}, {id: 'raeume', t: 'Räume', n: true, w: g => g.raeume, z: g => nf0.format(g.raeume)},
     {id: 'flaeche', t: 'Fläche', n: true, w: g => g.ohneFlaeche === g.raeume ? null : g.flaeche, z: g => g.ohneFlaeche === g.raeume ? '–' : qm(g.flaeche)},
     {id: 'soll', t: 'Arbeitsplätze', n: true, w: g => g.apRaeume ? g.soll : null, z: g => g.apRaeume ? nf0.format(g.soll) : '–'},
@@ -59,7 +61,8 @@ export function renderOrg() {
 /** Einheit aus Tabelle oder Balken wählen und, wenn vorhanden, die nächste Ebene zeigen */
 export function waehleOrg(pfad) {
   S.org.wahl = Object.fromEntries(pfad.map((v, i) => [ORG[i].id, v || OHNE]));
-  S.org.ebene = ORG[Math.min(pfad.length, ORG.length - 1)].id;
+  const vorhanden = orgEbenen(S.raeume);   // nächste Ebene mit Angaben, sonst bleibt die bisherige
+  S.org.ebene = (ORG.slice(pfad.length).find(e => vorhanden.includes(e)) || ORG[pfad.length - 1]).id;
 }
 export function waehleOrgEbene(id, wert) {
   const i = ORG.findIndex(e => e.id === id);

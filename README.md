@@ -21,7 +21,7 @@ Zum Ausprobieren gibt es auf der Startseite eine Demo mit fiktiven Daten (`testd
 | Campus | Plan des Campus Westerberg, eingefärbt nach freien Arbeitsplätzen, Fläche oder Anzahl der Räume |
 | Gebäude & Flächen | Flächen nach Nutzungsart je Gebäude, Räume je Etage, Raumliste; Klick auf einen Raum zeigt Details und Personen |
 | Flächenbilanz | Flächen nach Nutzung (Eigennutzung, drittmittelfinanzierte Forschung, Vermietung), Rechtsverhältnis (Eigentum, Anmietung) und DIN 277, für die Fakultät oder die ganze Hochschule; Vergleich nach Gebäude, Liegenschaft oder Einheit; CSV und Druck |
-| Organisation | Nutzung durch Personen: genutzte Fläche und Plätze je Cluster, Laborbereich oder Organisationseinheit der Personalliste. Zuordnung laut Flächenliste: Räume, Flächen und Arbeitsplätze nach Laborbereich und Labor; Klick auf eine Einheit zeigt die nächste Ebene und die Raumliste |
+| Organisation | Nutzung durch Personen: genutzte Fläche und Plätze je Cluster, Laborbereich oder Organisationseinheit der Personalliste. Zuordnung laut Flächenliste: Räume, Flächen und Arbeitsplätze nach Laborbereich, Labor und Professur; Klick auf eine Einheit zeigt die nächste Ebene und die Raumliste |
 | Freie Plätze | Freie Büroarbeitsplätze je Gebäude und Raum, filterbar; CSV |
 | Forecast | Arbeitsplätze und Räume, die bis zu einem Semester oder Datum durch Vertragsende oder Ruhestand frei werden, mit Verlauf je Semester, betroffenen Räumen und Personen ohne Raum; filterbar, CSV und Druck |
 | Planung | Personen per Ziehen oder Klick Räumen mit Arbeitsplätzen zuordnen, neue Personen anlegen, Änderungen einzeln zurücknehmen; Ausgabe als Excel und PDF (Druckdialog) |
@@ -37,11 +37,11 @@ Blätter und Spalten werden an den Überschriften erkannt, nicht am Blattnamen.
 | IuI_Vorlesungsraeume | room_name, room_type_name | building_name, room_number_of_seats, room_base_area |
 | IuI_Personal | Raum („AA 0006, Büroraum“), Nachname | Gebäude, Bezeichnung, Vorname, Org-Einheit |
 | IuI_freiePlätze | Raum-Nr., Soll Arbeitsplätze Büro | Raumbezeichnung, Belegte und Freie Anzahl Arbeitsplätze |
-| IuI_Flaechen (optional) | Raum, Org.-Zuordnung, Anteil Raumfläche [m²] | Geb., Lieg., Raumbezeichnung, Nutzungsart, DIN 277-1 ID, DIN 277 - Flächengliederung, Rechtsverhältnis, Forschungsfläche drittmittelfinanziert, Summe Raumfläche [m²], Laborbereich, Labor |
-| Ältere Flächenliste (optional) | Raum-Nr., Anteilige Nutzungsfläche [m²] | Raumbez., DIN 277-1, Laborbereich, Labor |
+| IuI_Flaechen (optional) | Raum, Org.-Zuordnung, Anteil Raumfläche [m²] | Geb., Lieg., Raumbezeichnung, Nutzungsart, DIN 277-1 ID, DIN 277 - Flächengliederung, Rechtsverhältnis, Forschungsfläche drittmittelfinanziert, Summe Raumfläche [m²], Laborbereich, Labor, Professur |
+| Ältere Flächenliste (optional) | Raum-Nr., Anteilige Nutzungsfläche [m²] | Raumbez., DIN 277-1, Laborbereich, Labor, Professur |
 | Personal (eigene Datei: Personalliste) | Name, Vertragsart, Vertragsende | Personalnummer, Vorname, Mitarbeiterkreis, VZÄ, Beginn, Ruhestand, ruht bis, Ruheanteil, Vertretung für, kw, Cluster, Organisationseinheit, Laborbereich |
 
-Das Blatt IuI_Flaechen liefert die Flächen der Büros und Nebenräume sowie Laborbereich und Labor. Es kann auch als eigene Datei mitgeladen werden. Ohne dieses Blatt sind nur die Flächen der Vorlesungsräume bekannt.
+Das Blatt IuI_Flaechen liefert die Flächen der Büros und Nebenräume sowie Laborbereich, Labor und Professur. Es kann auch als eigene Datei mitgeladen werden. Ohne dieses Blatt sind nur die Flächen der Vorlesungsräume bekannt.
 
 ## Rechenregeln
 
@@ -56,7 +56,7 @@ Das Blatt IuI_Flaechen liefert die Flächen der Büros und Nebenräume sowie Lab
 
 Angaben, die auf mehreren Blättern stehen, vergleicht die Datenprüfung je Raum. Jede Abweichung steht mit beiden Werten und Excel-Zeilen im Analysebericht.
 
-- Raumbezeichnung, DIN-Gruppe, Laborbereich und Labor müssen wörtlich übereinstimmen.
+- Raumbezeichnung, DIN-Gruppe, Laborbereich, Labor und Professur müssen wörtlich übereinstimmen.
 - Flächen müssen auf 0,01 m² übereinstimmen. Bis 1 m² Unterschied ist es ein Hinweis, darüber eine Warnung.
 - Der Raumtyp der Vorlesungsräume wird mit der DIN-Gruppe verglichen: Hörsäle, Seminarräume und PC-Pools gehören zu NUF 5, Besprechungsräume zu NUF 2, Labore und Werkstätten zu NUF 3 oder NUF 5. „Sonderräume“ sind nicht vergleichbar.
 - Org.-Zuordnung: verglichen wird, ob der Raum auf beiden Blättern zur Fakultät gehört.
@@ -84,9 +84,11 @@ Angaben, die auf mehreren Blättern stehen, vergleicht die Datenprüfung je Raum
 
 ## Organisationsstruktur
 
-- Laborbereich und Labor stammen aus der Flächenliste. Räume ohne Eintrag erscheinen als „ohne Laborbereich“; es wird nichts geraten.
-- Gleichnamige Labore in verschiedenen Laborbereichen werden getrennt gezählt. Abweichende Schreibweisen meldet die Datenprüfung.
-- Die Ebenen stehen in `src/js/org.js`. Eine weitere Ebene, zum Beispiel Professur, braucht dort nur einen Eintrag und eine gleichnamige Spalte in der Flächenliste.
+- Ebenen von oben nach unten: Laborbereich, Labor, Professur. Sie stammen aus den gleichnamigen Spalten der Flächenliste. Räume ohne Eintrag erscheinen als „ohne Laborbereich“ usw.; es wird nichts geraten.
+- Eine Professur darf ohne Labor stehen (etwa ein Büro, das keinem Labor gehört); sie erscheint dann unter „ohne Labor“. Ohne Laborbereich meldet die Datenprüfung eine Warnung.
+- Gleichnamige Labore in verschiedenen Laborbereichen und gleichnamige Professuren in verschiedenen Laboren werden getrennt gezählt. Abweichende Schreibweisen meldet die Datenprüfung.
+- Ebenen, zu denen die Daten nichts enthalten (z. B. keine Spalte „Professur“), blendet der Reiter aus.
+- Die Ebenen stehen in `src/js/org.js`. Eine weitere Ebene braucht dort nur einen Eintrag und eine gleichnamige Spalte in der Flächenliste.
 
 ## Planung
 
@@ -119,4 +121,4 @@ npm run testdaten  # erzeugt die fiktiven Testdaten neu
 
 ## Nächste Schritte
 
-1. Organisationsstruktur um Professuren erweitern
+1. Spalte „Professur“ in der echten Flächenliste füllen (bisher nur in den Testdaten)

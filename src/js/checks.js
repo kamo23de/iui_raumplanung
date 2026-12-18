@@ -2,7 +2,7 @@
 import {nf2, norm, text, zahl} from './util.js';
 import {parseRaum} from './raum.js';
 import {dinGruppe, istIuI} from './bilanz.js';
-import {ORG, orgEbenen, orgText} from './org.js';
+import {ORG, orgEbenen, orgNamen, orgText} from './org.js';
 import {BLAETTER, FELDNAME} from './parse.js';
 import {bezAusRaum} from './model.js';
 import {gleicheAb} from './abgleich.js';
@@ -132,8 +132,8 @@ export function pruefe(raw, raeume, pliste = null) {
 
   // --- Organisationsstruktur ---
   const orgArt = B.fb ? 'fb' : 'fl';
-  if (B[orgArt] && !orgEbenen(raeume).length) add('I', 'Organisation', orgArt, null, '', `Keine Angaben zu ${ORG.map(e => e.name).join(' und ')} vorhanden.`);
-  else if (!B[orgArt]) add('I', 'Organisation', null, null, '', `${ORG.map(e => e.name).join(' und ')} stehen in der Flächenliste, die nicht geladen ist. Der Reiter „Organisation“ bleibt leer.`);
+  if (B[orgArt] && !orgEbenen(raeume).length) add('I', 'Organisation', orgArt, null, '', `Keine Angaben zu ${orgNamen()} vorhanden.`);
+  else if (!B[orgArt]) add('I', 'Organisation', null, null, '', `${orgNamen()} stehen in der Flächenliste, die nicht geladen ist. Der Reiter „Organisation“ bleibt leer.`);
   else {
     ORG.forEach((e, i) => {
       const schreibweise = new Map(), oberhalb = new Map(), ueber = ORG[i - 1];
@@ -145,7 +145,11 @@ export function pruefe(raw, raeume, pliste = null) {
         else if (alt !== v) add('W', 'Organisation', orgArt, null, r.label, `${e.name} „${v}“ ist anderswo „${alt}“ geschrieben und wird getrennt gezählt.`);
         if (!ueber) continue;
         const o = r.org[ueber.id];
-        if (!o) add('W', 'Organisation', orgArt, null, r.label, `${e.name} „${v}“ ohne Angabe zu ${ueber.name}.`);
+        if (!o) {
+          // ohneUeber: nur melden, wenn auch keine höhere Ebene angegeben ist
+          const bezug = e.ohneUeber ? (ORG.slice(0, i).some(x => r.org[x.id]) ? null : ORG[0]) : ueber;
+          if (bezug) add('W', 'Organisation', orgArt, null, r.label, `${e.name} „${v}“ ohne Angabe zu ${bezug.name}.`);
+        }
         else oberhalb.set(v, (oberhalb.get(v) || new Set()).add(o));
       }
       for (const [v, s] of oberhalb) if (s.size > 1) add('I', 'Organisation', orgArt, null, '', `${e.name} „${v}“ kommt in mehreren Einheiten der Ebene ${ueber.name} vor (${[...s].join(', ')}) und wird dort getrennt gezählt.`);
